@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>FlightDash — Spotify Auth</title>
+  <style>
+    body { font-family: sans-serif; background: #0a0a1a; color: #ccd;
+           display: flex; flex-direction: column; align-items: center;
+           justify-content: center; height: 100vh; margin: 0; }
+    h2 { color: #1DB954; }
+    p  { color: #556; font-size: 14px; max-width: 400px; text-align: center; }
+    a  { color: #1DB954; }
+    .error { color: #ff4444; }
+    .spinner { width: 40px; height: 40px; border: 4px solid #1a1a2e;
+               border-top-color: #1DB954; border-radius: 50%;
+               animation: spin 0.8s linear infinite; margin-bottom: 20px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="spinner" id="spinner"></div>
+  <h2 id="title">FlightDash</h2>
+  <p id="msg">Checking authorisation...</p>
+  <script>
+    function param(name) {
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    var code  = param('code');
+    var error = param('error');
+    var state = param('state');
+
+    function show(title, msg, isError) {
+      document.getElementById('spinner').style.display = 'none';
+      var t = document.getElementById('title');
+      t.textContent = title;
+      if (isError) t.style.color = '#ff4444';
+      document.getElementById('msg').innerHTML = msg;
+    }
+
+    if (!code && !error) {
+      show('FlightDash Auth',
+        'This page handles Spotify authorisation for FlightDash.<br><br>' +
+        'Open your device settings page to begin.', false);
+    } else if (error) {
+      show('Authorisation denied',
+        'You declined Spotify access. Close this tab and try again.', true);
+    } else if (!state) {
+      show('Device not found',
+        'Could not identify your FlightDash device.<br>' +
+        'Open your device settings page and try connecting again.', true);
+    } else {
+      var deviceUrl = 'http://' + state + ':80/callback?code=' + encodeURIComponent(code);
+      document.getElementById('msg').textContent = 'Redirecting to device at ' + state + '...';
+      setTimeout(function() {
+        window.location.href = deviceUrl;
+      }, 600);
+    }
+  </script>
+</body>
+</html>
